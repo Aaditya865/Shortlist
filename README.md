@@ -1,5 +1,7 @@
 # Shortlist | Internship and Job Application Tracker
 
+[**Open Shortlist**](https://shortlist-aaditya865.onrender.com/) · [View statistics](https://shortlist-aaditya865.onrender.com/stats)
+
 A single-user Flask application for manually tracking internships and jobs. The homepage puts upcoming deadlines first. The stats page shows how many applications received a response and which sources led to offers.
 
 ![Shortlist stats with 15 fictional applications](screenshots/stats.png)
