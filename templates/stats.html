@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Stats{% endblock %}
+{% block content %}
+<div class="intro"><div><h1>Application stats</h1><p>Current results across all applications.</p></div></div>
+<div class="metrics">
+  <section class="panel"><h2>Applications</h2><strong>{{ summary.total }}</strong><small>All sources</small></section>
+  <section class="panel accent"><h2>Response rate</h2><strong>{{ summary.response_rate }}%</strong><small>{{ summary.responses }} responses</small></section>
+  <section class="panel"><h2>Interviews</h2><strong>{{ summary.interviews }}</strong><small>Currently interviewing</small></section>
+  <section class="panel"><h2>Offers</h2><strong>{{ summary.offers }}</strong><small>Currently at offer stage</small></section>
+</div>
+<div class="breakdown">
+  <section class="panel">
+    <h2>Applications by status</h2>
+    <div class="chart" hidden><canvas id="stages" aria-label="Applications by status" role="img"></canvas></div>
+    <div class="legend">
+      {% for stage in stages %}<span>{{ stage.label }} <b>{{ stage.total }}</b></span>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Results by source</h2>
+    {% if sources %}<div class="scroll"><table>
+      <thead><tr><th>Source</th><th>Total</th><th>Replies</th><th>Rate</th><th>Offers</th></tr></thead>
+      <tbody>{% for row in sources %}
+        <tr><td>{{ row.source }}</td><td>{{ row.total }}</td><td>{{ row.responses }}</td><td>{{ row.response_rate }}%</td><td>{{ row.offers }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty">Add applications to compare sources.</p>{% endif %}
+  </section>
+</div>
+<p class="hint">Response rate = applications at OA, Interview, Offer or Rejected ÷ all applications. Each application counts once, at its current stage.</p>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script>
+  // SQL supplies the counts. If the CDN is offline, the numbers remain visible.
+  if (window.Chart) {
+    document.querySelector(".chart").hidden = false;
+    new Chart(document.getElementById("stages"), {
+      type: "bar",
+      data: {
+        labels: {{ stages|map(attribute='label')|list|tojson }},
+        datasets: [{
+          label: "Applications",
+          data: {{ stages|map(attribute='total')|list|tojson }},
+          backgroundColor: ["#6253cc","#398aca","#df9939","#279879","#cc5668"],
+          borderRadius: 7, maxBarThickness: 48
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {legend: {display: false}},
+        scales: {y: {beginAtZero: true, ticks: {precision: 0}}, x: {grid: {display: false}}}
+      }
+    });
+  }
+</script>
+{% endblock %}

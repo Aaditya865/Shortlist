@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Applications{% endblock %} · Shortlist</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="{{ url_for('index') }}"><span>✓</span>Shortlist</a>
+  <nav>
+    <a href="{{ url_for('index') }}" {% if request.endpoint != 'stats' %}aria-current="page"{% endif %}>Applications</a>
+    <a href="{{ url_for('stats') }}" {% if request.endpoint == 'stats' %}aria-current="page"{% endif %}>Stats</a>
+  </nav>
+  <a class="btn" href="{{ url_for('add') }}">＋ Add application</a>
+</div></header>
+<main class="wrap">
+  {% if config.PUBLIC_DEMO %}
+    <p class="notice">Temporary demo · Use fictional data only. Changes stay in this browser session and can reset. <a href="https://github.com/Aaditya865/Shortlist">Source code ↗</a></p>
+  {% endif %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p role="alert" class="notice {{ category }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

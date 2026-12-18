@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="intro">
+  <div><h1>Applications</h1><p>Jobs and internships, ordered by next deadline.</p></div>
+  <span class="key">● Due today or within 3 days</span>
+</div>
+<section class="panel">
+  <form class="filters" method="get">
+    <input type="search" aria-label="Search company or role" name="q" placeholder="Search company or role" value="{{ search }}">
+    <select name="status" aria-label="Filter status">
+      <option value="">All statuses</option>
+      {% for option in statuses %}<option {% if option == status %}selected{% endif %}>{{ option }}</option>{% endfor %}
+    </select>
+    <button class="light">Filter</button>
+    {% if search or status %}<a href="{{ url_for('index') }}">Clear</a>{% endif %}
+    {% if rows %}<a class="export" href="{{ url_for('export_csv', q=search, status=status) }}">↓ Export CSV</a>{% endif %}
+  </form>
+  {% if rows %}
+  <div class="scroll"><table>
+    <thead><tr><th>Company and role</th><th>Source</th><th>Applied</th><th>Deadline ↑</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td><a class="company" href="{{ url_for('edit', app_id=row.id) }}"><span>{{ row.company[0]|upper }}</span>
+          <div>{{ row.company }}<small>{{ row.role or 'Role unspecified' }}</small></div></a></td>
+        <td data-label="Source">{{ row.source or '—' }}</td>
+        <td data-label="Applied">{{ row.applied_on or '—' }}</td>
+        <td data-label="Deadline">
+          {% if row.deadline %}
+            <time datetime="{{ row.deadline }}" class="{% if 0 <= row.days_left <= 3 %}urgent{% elif row.days_left < 0 %}past{% endif %}">
+              {{ row.deadline }}
+              {% if row.days_left < 0 %}<small>Overdue</small>
+              {% elif row.days_left == 0 %}<small>Today</small>
+              {% elif row.days_left == 1 %}<small>Tomorrow</small>
+              {% elif row.days_left <= 3 %}<small>In {{ row.days_left }} days</small>{% endif %}
+            </time>
+          {% else %}—{% endif %}
+        </td>
+        <td><form class="inline" method="post" data-api="{{ url_for('patch_application', app_id=row.id) }}"
+                  action="{{ url_for('change_status', app_id=row.id, q=search, status=status) }}">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <select class="stage {{ row.status }}" name="status" aria-label="Status for {{ row.company }}">
+            {% for option in statuses %}<option {% if option == row.status %}selected{% endif %}>{{ option }}</option>{% endfor %}
+          </select>
+          <button class="plain" aria-label="Save status for {{ row.company }}">Save</button>
+        </form></td>
+        <td><div class="inline"><a href="{{ url_for('edit', app_id=row.id) }}">Edit</a>
+          <a class="danger" href="{{ url_for('delete', app_id=row.id) }}">Delete</a></div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% elif search or status %}<p class="empty">No matches. <a href="{{ url_for('index') }}">Show all applications</a></p>
+  {% else %}<div class="empty"><h2>Start your shortlist</h2><p>Log your first application to begin tracking deadlines.</p><a href="{{ url_for('add') }}">Add an application →</a></div>{% endif %}
+</section>
+<p class="hint">OA means online assessment. <span id="save-hint">Choose a status and press Save to update it.</span></p>
+<div id="feedback" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='tracker.js') }}" defer></script>
+{% endblock %}

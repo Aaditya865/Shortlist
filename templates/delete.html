@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete application{% endblock %}
+{% block content %}
+<section class="panel editor">
+  <h1>Delete application?</h1>
+  <p>This permanently removes <strong>{{ item.company }}</strong>{% if item.role %} — {{ item.role }}{% endif %} and all its notes.</p>
+  <form method="post" class="actions">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <a href="{{ url_for('index') }}">Cancel</a><button class="remove">Delete application</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Add application{% endblock %}
+{% block content %}
+<section class="panel editor">
+  <h1>{{ self.title() }}</h1>
+  <p>Only the company name is required.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+    <div class="grid">
+      <label>Company *<input name="company" placeholder="Company name" value="{{ item.company or '' }}" required></label>
+      <label>Role<input name="role" placeholder="Embedded Systems Intern" value="{{ item.role or '' }}"></label>
+      <label>Source<select name="source">
+        <option value="">Select source</option>
+        {% for option in sources %}<option {% if item.source == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select></label>
+      <label>Status<select name="status">
+        {% for option in statuses %}<option {% if item.status == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+      </select></label>
+      <label>Applied on<input type="date" name="applied_on" value="{{ item.applied_on or '' }}"></label>
+      <label>Next deadline<input type="date" name="deadline" value="{{ item.deadline or '' }}"></label>
+    </div>
+    <label>Notes<textarea name="notes" rows="4" placeholder="Interview topics, follow-ups or links">{{ item.notes or '' }}</textarea></label>
+    <div class="actions"><a href="{{ url_for('index') }}">Cancel</a><button>{% block submit %}Add application{% endblock %}</button></div>
+  </form>
+</section>
+{% endblock %}
